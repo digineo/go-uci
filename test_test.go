@@ -104,6 +104,17 @@ config foo
 # eof
 `
 
+const tcSectionComment = `
+config foo # unnamed
+	option opt1 1
+
+config foo	#unnamed
+	option opt1 2
+
+config foo named # comment
+	option opt1 3
+`
+
 const tcInvalid = `
 <?xml version="1.0">
 <error message="not a UCI file" />
@@ -198,6 +209,14 @@ var lexerTests = []struct {
 		itemOption.mk("option"), itemIdent.mk("opt2"), itemString.mk("3"),
 		itemOption.mk("option"), itemIdent.mk("opt3"), itemString.mk("hello"),
 	}},
+	{"commented section", tcSectionComment, []item{
+		itemConfig.mk("config"), itemIdent.mk("foo"), // unnamed
+		itemOption.mk("option"), itemIdent.mk("opt1"), itemString.mk("1"),
+		itemConfig.mk("config"), itemIdent.mk("foo"), // unnamed
+		itemOption.mk("option"), itemIdent.mk("opt1"), itemString.mk("2"),
+		itemConfig.mk("config"), itemIdent.mk("foo"), itemString.mk("named"),
+		itemOption.mk("option"), itemIdent.mk("opt1"), itemString.mk("3"),
+	}},
 	{"invalid", tcInvalid, []item{
 		itemError.mk(`expected keyword (package, config, option, list) or eof, got "<?xml vers…"`),
 	}},
@@ -289,6 +308,14 @@ var parserTests = []struct {
 		tokOption.mk(itemIdent.mk("opt1"), itemString.mk("1")),
 		tokOption.mk(itemIdent.mk("opt2"), itemString.mk("3")),
 		tokOption.mk(itemIdent.mk("opt3"), itemString.mk("hello")),
+	}},
+	{"commented section", tcSectionComment, []token{
+		tokSection.mk(itemIdent.mk("foo")), // unnamed
+		tokOption.mk(itemIdent.mk("opt1"), itemString.mk("1")),
+		tokSection.mk(itemIdent.mk("foo")), // unnamed
+		tokOption.mk(itemIdent.mk("opt1"), itemString.mk("2")),
+		tokSection.mk(itemIdent.mk("foo"), itemString.mk("named")),
+		tokOption.mk(itemIdent.mk("opt1"), itemString.mk("3")),
 	}},
 	{"invalid", tcInvalid, []token{
 		tokError.mk(itemError.mk(`expected keyword (package, config, option, list) or eof, got "<?xml vers…"`)),
