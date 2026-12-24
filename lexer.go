@@ -260,6 +260,8 @@ func lexOptionalName(l *lexer) stateFn {
 	case '"', '\'':
 		l.backup()
 		return lexValue
+	case '#':
+		l.backup() // no name, just a trailing comment
 	default:
 		l.acceptIdent()
 		l.emit(itemString)
