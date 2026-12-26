@@ -159,7 +159,8 @@ func (l *lexer) acceptIdent() {
 	}
 }
 
-// consumeWhitespace consumes (and ignores) space and tab characters.
+// consumeWhitespace consumes (and ignores) space, tab and carriage return
+// characters (the latter so that CRLF line endings are accepted).
 func (l *lexer) consumeWhitespace() {
 	for isSpace(l.peek()) {
 		l.next()
@@ -168,7 +169,7 @@ func (l *lexer) consumeWhitespace() {
 }
 
 func isSpace(r rune) bool {
-	return r == ' ' || r == '\t'
+	return r == ' ' || r == '\t' || r == '\r'
 }
 
 // errorf returns an error token and terminates the scan by passing back
@@ -186,7 +187,7 @@ func (l *lexer) rest() string {
 }
 
 func lexKeyword(l *lexer) stateFn {
-	l.acceptRun(" \t\n")
+	l.acceptRun(" \t\r\n")
 	l.ignore()
 	switch curr := l.rest(); {
 	case strings.HasPrefix(curr, "#"):
@@ -309,7 +310,7 @@ func lexValue(l *lexer) stateFn {
 			if !l.scanEscaped(&sb) {
 				return l.errorf("unterminated unquoted string")
 			}
-		case eof, ' ', '\t', '\n', '#':
+		case eof, ' ', '\t', '\r', '\n', '#':
 			l.backup()
 			if l.pos > l.start {
 				l.items <- item{itemString, sb.String(), l.pos}
